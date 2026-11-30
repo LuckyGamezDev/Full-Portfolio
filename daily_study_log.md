@@ -272,3 +272,9 @@ I'm glad to say that the project is finished, done. I've spent the last hour I h
 **19-11-2026:**
 
 I did the last thing for this project, which was refactoring the code I've written. I've changed all the variables to instead be a let or const, since that's the standard, clean code way to go about stuff in javascript. I also made some repeated code be in functions instead + did some other stuff. It wasn't much, since most code was fine as is. I also fixed the problem with the inputtrea within the create article page to resize when adding a header, which wasn't the case before. All in all, like I already said, I'm glad with how everything turned out. And with that said, the assignment finished.
+
+**20-11-2026 - 29-11-2026:** Break + hack the box
+
+**30-11-2026:**
+
+I'm currently in a major demotivation state. I'm noticing that really I'm not remembering anything from all the projects I've done before. I've started working on the database project, but I genuinely know absolutely NOTHING anymore from the last time I did something with sqlite, which was I think 2 years ago. That's a long time, I guess, but still, I forgot major C# syntax as well, eventhough I've coded in C# for more than 3 years now, with a short break everything's just gone it feels like. I didn't even know how to create an array and that you couldn't create a const array because it's an object that can only be initialized during runtime. I pretty much didn't do anything to the project.

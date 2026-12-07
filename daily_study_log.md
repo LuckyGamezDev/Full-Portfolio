@@ -286,3 +286,7 @@ It was a pretty decent session, though the time flew away, so I kinda got the fe
 **04-12-2026:**
 
 Decent session, managed to do a decent amount. I'll have to implement CLI commands that can actually be used to add games and maybe edit games within the command line without having predetermined stuff. I also will need to implement logic for the sorted games category to actually sort games in order and be in that order in the database (or maybe just fetch all of the items from the database and parse them when viewing is requested). I got to learn a thing or two today, one being that you can actually add elements to a readonly list, the thing you can't do is acutally change its reference by assigning something to it, which I kinda can't believe how I didn't know this. I find that the readonly keyword really is similar to javascript's const keyword, which is also readable and changeable in the way the list is here, just that you can't reassign the reference.
+
+**07-12-2026:**
+
+Honestly a pretty useless session. I'm not saying I didn't do anything, I did, but really something that would be done by AI these days, because it's just so time consuming and so easy to make a the same time. I'm talking about creating a command line that handles the user commands. I'm nearly done with the first command, which is the biggest one to implement. Next time, I'll definitely make sure to just ask AI to do this for me, since it's unecesarry in how much time it costs and how easy it is to implement. I'm not learning anything from this, which defeats the point.

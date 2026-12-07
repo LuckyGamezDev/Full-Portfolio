@@ -6,7 +6,7 @@ public class Program {
     private const int MAX_TABLE_NAME_LENGTH = 30;
     private const string SAVED_GAMES_FILE_PATH = @"Z:\Programming\_programming-future-roadmap\_Github Repository\Full-Documented-Learning-Repository\projects\GameLibraryDB\GameLibrary\data\SaveGames.json";
 
-    private readonly string[] gameCategories = { "All Games", "Recently Played", "Categorized" };
+    public static readonly string[] gameCategories = { "All Games", "Recently Played", "Categorized" };
     private readonly List<Game> savedGamesList = new List<Game>();
 
     private readonly List<Game> defaultGames = new List<Game> { 
@@ -17,6 +17,7 @@ public class Program {
     };
 
     private bool initializeWithDefaults = true;
+    private bool shouldRunCommandLine = true;
 
     private event EventHandler onGameSaved;
 
@@ -71,7 +72,8 @@ public class Program {
         }
     }
 
-    public void PrintDatabaseStructure() { // THX ChatGPT
+    public static void PrintDatabaseStructure() 
+        { // THX ChatGPT
         using var connection = CreateAndOpenDBConnection("GameLibary.db");
 
         // Retrieve all tables
@@ -329,6 +331,198 @@ public class Program {
     }
 }
 
+public static class UserCommandLineHelper {
+    private static bool shouldRunCommandLine = true;
+
+    public static void CommandLineRunner() {
+        PrintConsoleLog("Welcome to Game Library DB!", ConsoleColor.Magenta);
+
+        PrintConsoleLog("Please type a command to start: ", ConsoleColor.Blue);
+        while (shouldRunCommandLine) {
+            string? commandResponse = Console.ReadLine();
+
+            if (commandResponse == null) {
+                PrintConsoleLog("This is not a valid command, please try again!", ConsoleColor.DarkYellow);
+            } else {
+                if (Enum.TryParse<Commands>(commandResponse, true, out Commands parsedCommandResponse)) {
+                    switch (parsedCommandResponse) {
+                        case Commands.addgame:
+                            HandleAddGameFlow();
+                            break;
+                        case Commands.deletegame:
+                            HandleDeleteGameFlow();
+                            break;
+                        case Commands.editgame:
+                            HandleEditGameFlow();
+                            break;
+                        case Commands.viewgames:
+                            Program.PrintDatabaseStructure();
+                            break;
+                    }
+                }
+            }
+
+            PrintConsoleLog("Command: ", ConsoleColor.Blue);
+        }
+    }
+
+    private static void HandleAddGameFlow() {
+        PrintConsoleLog("Please answer the following questions for the game to initialize its information: ", ConsoleColor.Green);
+
+        string? response;
+
+        string gameName;
+        while (true) {
+            PrintConsoleLog("Game Name: ", ConsoleColor.Gray, null, false);
+            response = Console.ReadLine();
+
+            if (response == null || response.Length == 0) {
+                PrintConsoleLog("This is not a valid input, please try again!", ConsoleColor.Red);
+
+                continue;
+            } else {
+                response = response.Remove(0, 11); // Remove the "Game Name: " part to only get the user response
+
+                gameName = response;
+
+                break;
+            }
+        }
+
+        int gamePrice;
+        while (true) {
+            PrintConsoleLog("Game Price: ", ConsoleColor.Gray, null, false);
+            response = Console.ReadLine();
+
+            if (response == null || response.Length == 0) {
+                PrintConsoleLog("This is not a valid input, please try again!", ConsoleColor.Red);
+
+                continue;
+            } else {
+                response = response.Remove(0, 12); // Remove the "Game Price: " part to only get the user response
+                response = response.Replace(" ", "");
+
+                if (int.TryParse(response, out gamePrice)) {
+                    break;
+                } else {
+                    PrintConsoleLog("This is not a valid number! Please try again.", ConsoleColor.Red);
+
+                    continue;
+                }
+            }
+        }
+
+        string? developerName;
+        while (true) {
+            PrintConsoleLog("Do you wish to add a developer name to the game details (y/n)? ", ConsoleColor.Gray, null, false);
+            response = Console.ReadLine();
+            response = response.Remove(0, 63); // Remove the system log part to only get the user response
+            response = response.ToLower();
+
+            if (response == "y") {
+                while (true) {
+                    PrintConsoleLog("Game Developer Name: ", ConsoleColor.Gray, null, false);
+                    response = Console.ReadLine();
+
+                    if (response == null || response.Length == 0) {
+                        PrintConsoleLog("This is not a valid input, please try again!", ConsoleColor.Red);
+
+                        continue;
+                    } else {
+                        response = response.Remove(0, 21); // Remove the "Game Developer Name: " part to only get the user response
+
+                        developerName = response;
+                    }
+                }
+            } else if (response == "n") {
+                break;
+            } else {
+                PrintConsoleLog("This is not a valid answer, please try again!", ConsoleColor.Red);
+
+                continue;
+            }
+        }
+
+        List<int> gameCategoriesList = new List<int>() { 0 };
+        while (true) {
+            PrintConsoleLog("Would you like to add the game to a specific category other than the 'all' category (y/n)? ", ConsoleColor.Gray, null, false);
+            response = Console.ReadLine();
+            response = response.Remove(0, 91); // Remove the system log part to only get the user response
+            response = response.ToLower();
+
+            if (response == "y") {
+                while (true) {
+                    PrintConsoleLog("Please type each category you want to add separated with commas (ex. 1, 2, 3): ", ConsoleColor.Gray);
+
+                    foreach (string category in Program.gameCategories) {
+                        PrintConsoleLog(category, ConsoleColor.Cyan);
+                    }
+
+                    response = Console.ReadLine();
+
+                    if (response == null || response.Length == 0) {
+                        PrintConsoleLog("This is not a valid input, please try again!", ConsoleColor.Red);
+
+                        continue;
+                    } else {
+                        response = response.Remove(0, 79); // Remove the command log part to only get the user response
+
+                        string[] selectedCategoryNamesArray = response.Split(',');
+
+                        foreach (string category in selectedCategoryNamesArray) {
+                            // Continue here....
+                        }
+
+                        developerName = response;
+                    }
+                }
+            } else if (response == "n") {
+                break;
+            } else {
+                PrintConsoleLog("This is not a valid answer, please try again!", ConsoleColor.Red);
+
+                continue;
+            }
+        }
+    }
+
+    private static void HandleDeleteGameFlow() {
+
+    }
+
+    private static void HandleEditGameFlow() {
+
+    }
+
+    public static void StartCommandLine() {
+        shouldRunCommandLine = true;
+    }
+
+    public static void StopCommandLine() {
+        shouldRunCommandLine = false;
+    }
+
+    public static void PrintConsoleLog(string logText, ConsoleColor textColor, ConsoleColor? backgroundColor = null, bool writeLine = true) {
+        Console.BackgroundColor = backgroundColor == null ? (ConsoleColor)backgroundColor : ConsoleColor.Black;
+        Console.ForegroundColor = textColor;
+
+        if (writeLine) {
+            Console.WriteLine(textColor);
+        } else {
+            Console.Write(textColor);
+        }
+
+        Console.ResetColor();
+    }
+
+    private enum Commands {
+        addgame,
+        deletegame,
+        viewgames,
+        editgame
+    }
+}
+
 public class Game {
     public string name { get; private set; }
     public int price { get; private set; }
@@ -348,16 +542,10 @@ public class Game {
     }
 }
 
-// Time Worked - 3,5 hours
+// Time Worked - 4,5 hours
 
 // TODO
 // 1. Fix the syntax for the foreign key, since there's something wrong there. 👍
 // 2. Add command line commands to actually be able to add games (to categories) and stuff. ⌛
 
 // What I learned this session:
-
-// 1. That you can add stuf to a list using the Add() function even when the list is readonly.
-// Meaning readonly only makes the reference unchangeable, not its values.
-
-// 2. That bytes can be readable text (since I was encoding the serialized string and then writing that to a file with File.WriteAllBytes(), which didn't 
-// show up as binary, but instead just normal text, because the notepad would already as usual decode those bytes to be text.

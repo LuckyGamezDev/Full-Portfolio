@@ -1,0 +1,14 @@
+Important information for parsing the text:
+1. Headers are in font size 20
+2. Normal text is in font size 16
+
+Path to the element we want to itterate on: body/<div class="ng-scope">/<div id="main" class="main default">/<div id="epub-reader-container" class="default">/<div id="viewport" class="undefined two">/<div id="reflowable-book-frame" class="clearfix book-frame reflowable=book-frame">/<div id="reflowable=content-frame" class="reflowable-content-frame">/<iframe id="epubContentIframe">/#document/<html>/<body>/<div class="booksection">/
+
+Steps for getting to the page's HTML:
+1. Get the extension to recognize the site
+2. Make the extension be able to find the website's document file.
+3. If returned as string, parse that string into a HTML with the DOM parser class.
+4. Access the wanted element and loop through all its children to then parse their contents into a file.
+5. Make the code fire some sort of event when it finishes parsing all the content of a chapter (which equates to all the children within the according element that holds them) to then make it navigate to the next chapter. 
+
+Got stuck at "8 Maart"

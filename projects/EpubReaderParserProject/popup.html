@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+
+<html>
+    <head>
+        <Title>Books Parser</Title>
+    </head>
+
+    <style>
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 0;
+
+            width: 400px;
+            height: 500px;
+        }
+
+        h1 {
+            color: blueviolet;
+
+            margin: 3px;
+        }
+
+        button {
+            margin: 4px;
+
+            color: purple;
+            background-color: pink;
+
+            border: 2px, solid, rgb(164, 122, 129);
+        }
+
+        .popup-container {
+            background-color: rgb(108, 95, 95);
+
+            display: flexbox;
+
+            flex-direction: column;
+            justify-content: center;
+        }
+    </style>
+
+    <script src="parser.js"></script>
+
+    <body>
+        <div class="popup-container">
+            <div class="header">
+                <h1>E-book Parser</h1>
+            </div>
+
+            <div class="content">
+                <button id="parse-button">Parse Book</button>
+            </div>
+        </div>
+    </body>
+</html>

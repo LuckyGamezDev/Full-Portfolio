@@ -3,7 +3,9 @@ const exportButtonId = "#parse-button";
 
 const chapterNavigationParser = new DOMParser();
 
-const pageNavigationSpeed = 1000;
+const pageNavigationSpeed = 2000;
+
+let chaptersParsedAmount = 0; // Temporary counter that makes sure that we don't skip any chapters or have somehow parsed to many since parsings haven't been equal to eachother.
 
 document.addEventListener('DOMContentLoaded', async () => {
     exportButton = document.querySelector(exportButtonId);
@@ -49,7 +51,8 @@ async function parseDocument() {
             parsedBookString += textContent + "\n";
         }
 
-        console.log("parsed (first) chapter!");
+        chaptersParsedAmount++;
+        console.log("parsed a chapter!");
 
         // +1 Chapter parsed
         isBookComplete = await navigateToNextChapter();
@@ -66,7 +69,6 @@ async function parseDocument() {
 async function navigateToNextChapter() {
     console.log("starting to navigate to next chapter...");
     const pagesLeftString = await getCurrentBookPagesLeftUntilNextChapter();
-    console.log("Got the pages left inner HTML.");
 
     const match = pagesLeftString.match(/\d+/);
 
@@ -99,18 +101,29 @@ async function navigateToNextChapter() {
                     return { success: false, error: "Next page button not found!" };
                 }
 
+                if (nextPageButton.style.disabled === "disabled") {
+                    return { success: false };
+                }
+
                 nextPageButton.click();
 
                 return { success: true };
             }
         });
 
-        console.log("Next page clicking result: " + result[0].result.success);
+        if (result[0].result.success == false) {
+            console.warn("Couldn't find the next page button or it wasn't clickable, this might happen because it didn't load quickly enough. Trying again...");
+
+            continue; // Go to the next loop to try to find the button again
+        }
 
         completionPercentage = await getBookCompletionPercentage(); 
 
         pagesLeft--;
+
         console.log("pages until next chapter: " + pagesLeft);
+
+        await new Promise(resolve => setTimeout(resolve, 400)); // Wait for the page counter to update
     }
 
     if (completionPercentage === "100%") {
@@ -121,7 +134,7 @@ async function navigateToNextChapter() {
 
     console.log("book is at: " + completionPercentage);
 
-    console.log("Reached new chapter!");
+    console.log("%c Reached new chapter!", "color:purple;");
 
     return false;
 }
@@ -214,19 +227,26 @@ browser.action.onClicked.addListener((tab) => {
   }
 });
 
-// Working Time: 4 hours
+// Working Time: 5 hours
+
+// TODO:
+// 1. Figure out why the implemented delay before going into the next while loop (which then also has another timeout) fixes the problem where it can't read the next chapter
+// Theory as to why that delay solves the problem: I think that there's a very big possiblity that because of the problem only occuring when switching to a new chapter, the delay
+// Is only helping to resolve that issue specifically, not the page switching itself. When the last page is turned, into the new chapter, the loop gets exited because no more
+// pages are left to switch (because the previous chapter is over), it exits the loop because of this, without the delay being triggered that is usually triggered to prevent the
+// pages from switching too fast. Because of the additionally delay being at the end of the loop, that delay does get run one last time in the last loop, before exiting, meaning
+// It waites a bit before returning a result. That means that the program takes slightly longer to get the new chapter's text (which is handled in the main loop outside of the
+// page flipping function loop), which is handled with an imap, meaning the text has to be pulled from a source and loaded in. Without the delay, it might not be loaded properly
+// yet, giving me the error that it couldn't find the text within it, because of it not being loaded yet. With the delay, it has a little more time to load in properly.
+
+// 2. Figure out why the first parse (of 4 seconds delay) had less words in it than the second, faster parse (500ms delay) eventhough both look valid with no duplicate text found.
+
+// 3. Make the export button actually export the parsed text to a file.
+
+// 4. Make the export button grayed out when still parsing.
+
+// 5. Maybe add an option for the user to adjust the delay themselves within the UI to compensate for better/worse internet connections (which may affect the page reading logic)
 
 // Stuff I learned:
 
-// 1. That when accessing classes/ids of elements with CSS with the querySelector, for example, that when accessing an element which inherits multiple classes that you need to
-// connected the classes with dots instead of leaving spaces between them. Leaving spaces between them means classes within classes, so the class within the class specified before it
-// Same goes for accessing an element with a certain class + id. You NEED to connect that id to the class name with no space in between, because if you leave a space in between, the
-// query will search for a child within that class with that ID.
-
-// 2. How to access the DOM of the site the user is currently on with the extension enabled/open
-
-// 3. That when you save the full body of the site the user is on, for example, or an element of the page the user is on, that if you access it's value when the value has been
-// changed on the page, you won't get the new value, since it's a copy of the original body/element (which is obvious but I didn't notice this at first)
-
-// 4. That when you try to wait in a while loop with the setTimeout function, that you musn't do it by running the code in an anonymous function within that setTimeout function, since
-// looping will continue, spamming callbacks. Instead, you should create a promise for the setTimeout()
+// 1. That you're able to give console logs a color/styling with the '%c' syntax

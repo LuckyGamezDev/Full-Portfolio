@@ -10,5 +10,3 @@ Steps for getting to the page's HTML:
 3. If returned as string, parse that string into a HTML with the DOM parser class.
 4. Access the wanted element and loop through all its children to then parse their contents into a file.
 5. Make the code fire some sort of event when it finishes parsing all the content of a chapter (which equates to all the children within the according element that holds them) to then make it navigate to the next chapter. 
-
-Got stuck at "8 Maart"

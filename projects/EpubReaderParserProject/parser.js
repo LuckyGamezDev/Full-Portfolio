@@ -1,31 +1,40 @@
+let startParseButton;
+let stopParseButton;
 let exportButton;
-const exportButtonId = "#parse-button";
+
+const exportButtonId = "#export-button";
+const startParseButtonId = "#start-parse-button";
+const stopParseButtonId = "#stop-parse-button";
 
 const chapterNavigationParser = new DOMParser();
 
-const pageNavigationSpeed = 2000;
+// Both should be settable by the user in the UI
+const pageNavigationSpeed = 500; // Amount of time the program takes between clicking the next page button again (to avoid being pressed too quickly, not registering on the site)
+const pageNewChapterLoadDelayMargin = 400; // Amount of time the program waits for the newly navigated chatper's text to load in (so that it read the correct content)
 
 let chaptersParsedAmount = 0; // Temporary counter that makes sure that we don't skip any chapters or have somehow parsed to many since parsings haven't been equal to eachother.
 
+let shouldParse = true;
+
 document.addEventListener('DOMContentLoaded', async () => {
     exportButton = document.querySelector(exportButtonId);
+    startParseButton = document.querySelector(startParseButtonId);
+    stopParseButton = document.querySelector(stopParseButtonId);
+
+    startParseButton.addEventListener("click", startParsing);
+    stopParseButton.addEventListener("click", stopCurrentParse);
 
     exportButton.disabled = true;
-
-    try {
-        await parseDocument(); // Start parsing the entire book from the point the user is on
-    } catch (err) {
-        console.warn("Something went wrong! Error: " + err);
-    }
 });
 
 async function parseDocument() {
-
     const parser = new DOMParser();
 
     let parsedBookString = "";
 
-    while (true) {
+    while (shouldParse) {
+        console.log("%c Getting the new text for the new chapter. This means that we've entered a new chapter!", "color: orange");
+
         // Start parsing the (next/new) chapter
         const iframeInnerHTML = await getChapterText(); // Get the text of the current chapter we're on
         
@@ -40,9 +49,9 @@ async function parseDocument() {
         const paragraphElementsParent = parsedDocument.querySelector(".booksection"); // Get the specific booksection class to access the text
 
         for (const child of paragraphElementsParent.children) {
-            const textContent = child.innerHTML;
+            const textContent = child.textContent ?? child.innerHTML;
 
-            isHeader = child.style.fontSize == 20
+            isHeader = child.className.includes("chapter");
 
             if (isHeader) { // Possibly add logic later that organizes the text nicely
 
@@ -52,7 +61,11 @@ async function parseDocument() {
         }
 
         chaptersParsedAmount++;
-        console.log("parsed a chapter!");
+
+        const chapterTextElement = paragraphElementsParent.querySelector(".chapter");
+        console.log("%c Parsed chapter '" + chapterTextElement.textContent + "' " + "Counted parsed chapters: " + chaptersParsedAmount, "color: pink");
+
+        //console.log("parsed a chapter!");
 
         // +1 Chapter parsed
         isBookComplete = await navigateToNextChapter();
@@ -60,10 +73,21 @@ async function parseDocument() {
         if (isBookComplete) {
             break;
         }
+
+        await new Promise(resolve => setTimeout(resolve, pageNewChapterLoadDelayMargin)); // Wait for the new chapter's contents to load
+
+        console.log("Gave book time to load its new chapter text...");
     }
 
+    if (!shouldParse) {
+        return false;
+    }
+
+    console.log("Chapter parsed in total: " + chaptersParsedAmount);
     console.log("Parsed entire book from start point to end: " + parsedBookString);
     enableExportButton();
+
+    return true;
 }
 
 async function navigateToNextChapter() {
@@ -77,7 +101,7 @@ async function navigateToNextChapter() {
         pagesLeft = parseInt(match[0], 10) + 1; // +1 because 0 also counts as 1 page, meaning an extra click is needed
     }
 
-    console.log("Pages left as of user position: " + pagesLeft);
+    //console.log("Pages left as of user position: " + pagesLeft);
 
     let completionPercentage = await getBookCompletionPercentage(); // How much percent is left until completion of the book
 
@@ -121,9 +145,7 @@ async function navigateToNextChapter() {
 
         pagesLeft--;
 
-        console.log("pages until next chapter: " + pagesLeft);
-
-        await new Promise(resolve => setTimeout(resolve, 400)); // Wait for the page counter to update
+        //console.log("pages until next chapter: " + pagesLeft);
     }
 
     if (completionPercentage === "100%") {
@@ -207,6 +229,27 @@ async function getBookCompletionPercentage() {
     return result[0].result.success ? result[0].result.completionPercentage : null;
 }
 
+async function startParsing() {
+    shouldParse = true;
+
+    let result = false;
+    try {
+        result = await parseDocument(); // Start parsing the entire book from the point the user is on
+    } catch (err) {
+        console.warn("Something went wrong! Error: " + err);
+    }
+
+    if (result) {
+        console.log("%c Successfully parsed entire book!", "color: green");
+    } else {
+        console.log("%c Parsing failed!", "color: red");
+    }
+}
+
+function stopCurrentParse() {
+    shouldParse = false;
+}
+
 function enableExportButton() {
     exportButton.disabled = false;
 }
@@ -237,16 +280,20 @@ browser.action.onClicked.addListener((tab) => {
 // pages from switching too fast. Because of the additionally delay being at the end of the loop, that delay does get run one last time in the last loop, before exiting, meaning
 // It waites a bit before returning a result. That means that the program takes slightly longer to get the new chapter's text (which is handled in the main loop outside of the
 // page flipping function loop), which is handled with an imap, meaning the text has to be pulled from a source and loaded in. Without the delay, it might not be loaded properly
-// yet, giving me the error that it couldn't find the text within it, because of it not being loaded yet. With the delay, it has a little more time to load in properly.
+// yet, giving me the error that it couldn't find the text within it, because of it not being loaded yet. With the delay, it has a little more time to load in properly. 👍
 
 // 2. Figure out why the first parse (of 4 seconds delay) had less words in it than the second, faster parse (500ms delay) eventhough both look valid with no duplicate text found.
+// What I've found out so far: The only difference between the two is that the one with the small delay is exactly the same as the slower delay one, just that it has some duplicate
+// chapter text, though it doesn't seem to miss anything, just some duplicates, which is interesting, because you'd think it'd lose the chapter that it's supposed to parse.
 
-// 3. Make the export button actually export the parsed text to a file.
+// 3. Find out why the chapters aren't being counted as expected, resulting in duplicated parses of the same chapter/text  ❗
 
-// 4. Make the export button grayed out when still parsing.
+// 4. Make the export button actually export the parsed text to a file.
 
-// 5. Maybe add an option for the user to adjust the delay themselves within the UI to compensate for better/worse internet connections (which may affect the page reading logic)
+// 5. Make the export button grayed out when still parsing.
+
+// 6. Maybe add an option for the user to adjust the delay themselves within the UI to compensate for better/worse internet connections (which may affect the page reading logic)
 
 // Stuff I learned:
 
-// 1. That you're able to give console logs a color/styling with the '%c' syntax
+// 1.

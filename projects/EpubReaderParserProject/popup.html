@@ -15,38 +15,61 @@
             height: 500px;
         }
 
-        h1 {
-            color: blueviolet;
+        .popup-container {
+            background-color: rgb(55, 117, 101);
 
-            margin: 3px;
+            display: flex;
+
+            flex-direction: row;
+            place-content: center;
+            place-items: center;
+
+            width: 100%;
+            height: 100%;
+        }
+
+        .header {
+            display: flex;
+            place-content: center;
+
+            font-family: monospace;
+            font-size: larger;
+            font-weight: bold;
+
+            color: rgb(140, 102, 176);
+            background-color: rgb(40, 91, 117);
+
+            padding: 3px;
+            border: 1px, dotted, rgb(33, 24, 122);
         }
 
         button {
             margin: 4px;
 
-            color: purple;
-            background-color: pink;
-
             border: 2px, solid, rgb(164, 122, 129);
         }
 
-        .popup-container {
-            background-color: rgb(108, 95, 95);
+        #export-button {
+            color: rgb(152, 0, 152);
+            background-color: pink;
+        }
 
-            display: flexbox;
+        #export-button:disabled {
+            color: rgb(85, 17, 85);
+            background-color: rgb(155, 125, 130);
 
-            flex-direction: column;
-            justify-content: center;
+            cursor: not-allowed;
         }
     </style>
 
     <script src="parser.js"></script>
 
     <body>
+        <div class="header">
+            <h1>E-book Parser</h1>
+        </div>
+
         <div class="popup-container">
-            <div class="header">
-                <h1>E-book Parser</h1>
-            </div>
 
             <div class="content">
                 <button id="start-parse-button">Start Parsing Book</button>

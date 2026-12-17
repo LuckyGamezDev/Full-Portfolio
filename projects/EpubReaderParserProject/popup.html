@@ -6,6 +6,11 @@
     </head>
 
     <style>
+        @font-face {
+            font-family: matcha-boom;
+            src: url(fonts/Matcha\ Boom.otf);
+        }
+
         body {
             font-family: 'Courier New', Courier, monospace;
             margin: 0;
@@ -15,25 +20,25 @@
             height: 500px;
         }
 
-        .popup-container {
+        #popup-container {
             background-color: rgb(55, 117, 101);
 
             display: flex;
 
-            flex-direction: row;
-            place-content: center;
-            place-items: center;
+            flex-direction: column;
 
             width: 100%;
             height: 100%;
         }
 
-        .header {
-            display: flex;
+        #header {
+            display: block;
+            place-items: center;
             place-content: center;
 
-            font-family: monospace;
-            font-size: larger;
+            font-family: matcha-boom;
+            font-size: 14px;
+            letter-spacing: 6px;
             font-weight: bold;
 
             color: rgb(140, 102, 176);
@@ -41,37 +46,156 @@
 
             padding: 3px;
             border: 1px, dotted, rgb(33, 24, 122);
+            
+            -webkit-text-stroke: 7px #5c326d;
+            paint-order: stroke fill;
+        }
+
+        #parsing-buttons {
+            display: flex;
+
+            width: 100%;
+            height: 100%;
+
+            /* Centers in the height */
+            justify-content: center;  
+
+            /* Centers in the width */
+            align-items: center;
+
+            flex-direction: column;
         }
 
         button {
-            margin: 4px;
+            margin: 8px;
 
             border: 2px, solid, rgb(164, 122, 129);
         }
 
-        #export-button {
-            color: rgb(152, 0, 152);
-            background-color: pink;
-        }
+        #start-parse-button {
+            color: rgb(158, 48, 236);
+            background-color: rgb(90, 13, 145);
 
-        #export-button:disabled {
-            color: rgb(85, 17, 85);
-            background-color: rgb(155, 125, 130);
+            width: 250px;
+            height: 60px;
+
+            margin-top: 100px;
+
+            border-radius: 6px;
+
+            border: 3px, solid, rgb(62, 10, 99);
+
+        }
+        #start-parse-button:hover {
+            color: rgb(167, 126, 196);
+            background-color: rgb(127, 51, 181);
+            border-color: rgb(95, 37, 136);
+        }
+        #start-parse-button:active {
+            color: rgb(140, 2, 238);
+            background-color: rgb(139, 56, 199);
+            border-color: rgb(90, 8, 149);
+        }
+        #start-parse-button:disabled {
+            color: rgb(84, 53, 106);
+            background-color: rgb(71, 16, 110);
+            border-color: rgb(47, 24, 64);
 
             cursor: not-allowed;
+        }
+
+        #stop-parse-button {
+            color: rgb(231, 54, 89);
+            background-color: rgb(138, 29, 47);
+
+            width: 230px;
+            height: 55px;
+
+            border-radius: 6px;
+
+            border: 3px, solid, rgb(69, 18, 29);
+        }
+        #stop-parse-button:hover {
+            color: rgb(209, 86, 110);
+            background-color: rgb(168, 38, 60);
+            border-color: rgb(108, 72, 79);
+        }
+        #stop-parse-button:active {
+            color: rgb(235, 31, 72);
+            background-color: rgb(210, 8, 42);
+            border-color: rgb(106, 43, 56);
+        }
+        #stop-parse-button:disabled {
+            color: rgb(121, 28, 47);
+            background-color: rgb(65, 13, 22);
+
+            border-color: rgb(83, 54, 60);
+
+            cursor: not-allowed;
+        }
+
+        #export-button {
+            color: rgb(152, 0, 152);
+            background-color: rgb(188, 132, 142);
+
+            border-radius: 6px;
+
+            border: 3px, solid, rgb(139, 98, 106);
+
+            width: 200px;
+            height: 50px;
+
+            margin-top: auto;
+            margin-bottom: 15px;
+        }
+        #export-button:hover {
+            color: rgb(230, 112, 230);
+            background-color: rgb(149, 31, 149);
+            border-color: rgb(108, 72, 79);
+        }
+        #export-button:active {
+            color: rgb(149, 48, 149);
+            background-color: rgb(200, 0, 204);
+            border-color: rgb(179, 97, 113);
+        }
+        #export-button:disabled {
+            color: rgb(143, 83, 143);
+            color: rgb(66, 133, 91);
+            background-color: rgba(66, 52, 66, 0.593);
+            border-color: rgb(82, 71, 73);
+            cursor: not-allowed;
+        }
+
+        #parsing-status {
+            display: block;
+
+            place-content: top;
+            place-items: center;
+        }
+
+        #parsing-status-text {
+            color: #790e52;
+
+            font-family: cursive;
+            font-size: 14px;
+            font-weight: bolder;
         }
     </style>
 
     <script src="parser.js"></script>
 
     <body>
-        <div class="header">
-            <h1>E-book Parser</h1>
-        </div>
+        <div id="popup-container">
 
-        <div class="popup-container">
+            <div id="header">
+                <h1>E-BOOK PARSER</h1>
+            </div>
 
-            <div class="content">
+            <div id="parsing-status">
+                <p id="parsing-status-text">Parsing Status: None</p>
+            </div>
+
+            <div id="parsing-buttons">
                 <button id="start-parse-button">Start Parsing Book</button>
                 <button id="stop-parse-button">Stop Parse</button>
                 <button id="export-button">Export Parsed Book</button>

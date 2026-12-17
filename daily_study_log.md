@@ -310,3 +310,7 @@ I'm really enjoying this project. It's been a while that I'm genuinely enjoying 
 **16-12-2026:**
 
 Nice session, nearly finished the parser. There are a couple things left to do: more testing on which speed is still consistently accurate (the fastest speed until now is 1000ms, being fully consistent), finish the menu UI to be a bit cleaner, and test it on a few other books. That last one is especially important, because new problems may appear since some book configurations/stylings might be a little different, though I don't think it'll be a problem. The code is not really depending on the specific class names/element ID's from the specific book, these are all general ID's/class names used for all books, at least I hope so, though I'm pretty sure this is the case. I've managed to implement the book to be downloadable when parsing is done, be in a nicely formatted markdown file, and fixed some bugs. It's pretty much fully functional, very nice! I managed to get a quick sneek peek on how blobs work (and URLs) when using them for letting the user be able to download files as well.
+
+**17-12-2026:**
+
+Very nice session, managed to do a lot, mainly the styling of the UI and some code reinforcement (making sure no bugs will happen). I think I'm pretty much done. The only thing there is left to do is test it on a couple of other books, adding an option to export it in different file formats, and implement an options menu for the user where he can change the delays of the page flipping, etc. Maybe some more UI refinements as well and we're done!

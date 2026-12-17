@@ -1,15 +1,18 @@
+let parsingStatusText;
+
 let startParseButton;
-let stopParseButton;
+let cancelParseButton;
 let exportButton;
 
 let bookInformation = {
-    name: "",
-    parsedContent: ""
+    name: null,
+    parsedContent: null
 };
 
 const exportButtonId = "#export-button";
 const startParseButtonId = "#start-parse-button";
-const stopParseButtonId = "#stop-parse-button";
+const cancelParseButtonId = "#stop-parse-button";
+const parsingStatusTextId = "#parsing-status-text";
 
 const chapterNavigationParser = new DOMParser();
 
@@ -17,19 +20,32 @@ const chapterNavigationParser = new DOMParser();
 const pageNavigationSpeed = 1000; // Amount of time the program takes between clicking the next page button again (to avoid being pressed too quickly, not registering on the site)
 const pageNewChapterLoadDelayMargin = 400; // Amount of time the program waits for the newly navigated chatper's text to load in (so that it read the correct content)
 
-let chaptersParsedAmount = 0; // Temporary counter that makes sure that we don't skip any chapters or have somehow parsed to many since parsings haven't been equal to eachother.
+let chaptersParsedAmount = 0;
 
 const noChapterSpacerString = "\n---------\n";
 
-let shouldParse = true;
+const ParsingStatus = {
+    READY: "Ready To Parse!",
+    PARSING: "Parsing...",
+    DONE: "Parsing Succeeded!",
+    CANCELING: "Canceling...",
+    CANCELED: "Canceled.",
+    ERROR: "ERROR!",
+}
+
+let currentParsingStatus;
+
+let shouldParse = false;
 
 document.addEventListener('DOMContentLoaded', async () => {
-    exportButton = document.querySelector(exportButtonId);
+    parsingStatusText = document.querySelector(parsingStatusTextId);
+
     startParseButton = document.querySelector(startParseButtonId);
-    stopParseButton = document.querySelector(stopParseButtonId);
+    exportButton = document.querySelector(exportButtonId);
+    cancelParseButton = document.querySelector(cancelParseButtonId);
 
     startParseButton.addEventListener("click", startParsing);
-    stopParseButton.addEventListener("click", stopCurrentParse);
+    cancelParseButton.addEventListener("click", cancelCurrentParse);
 
     exportButton.addEventListener("click", () => {
         if (bookInformation.name && bookInformation.parsedContent) {
@@ -37,15 +53,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     });
 
+    setParsingStatus(ParsingStatus.READY);
     disableExportButton();
 });
 
-async function parseDocument() {
+async function parseBook() {
     const parser = new DOMParser();
-
-    // Clear the book information if present, because we're starting a new parse
-    bookInformation.name = "";
-    bookInformation.parseDocument = "";
 
     const bookName = await getBookTitleName();
 
@@ -62,7 +75,7 @@ async function parseDocument() {
             console.error("Couldn't find the tekst of the chapter!");
             console.warn("this is the current progress of the parsing: " + (parsedBookStringArray.join("\n\n")));
 
-            return;
+            return { success: false, resultStatus: ParsingStatus.ERROR };
         }
 
         const parsedDocument = parser.parseFromString(iframeInnerHTML, "text/html"); // Parse it into a DOM
@@ -93,7 +106,7 @@ async function parseDocument() {
 
             parsedChapterParagraphText += paragraphBodyText;
         } else {
-            console.log("%c Parsed chapter (could not find valid chapter text for this chapter, adding - as chapter separator)", "color: magenta;");
+            console.log("%c Parsed chapter (could not find valid chapter text for this chapter, falling back to adding '-' as chapter separator)", "color: magenta;");
 
             // Add spacers to indicate the chapter's begining/end when no chapter name is found
             parsedChapterParagraphText += noChapterSpacerString;
@@ -114,9 +127,8 @@ async function parseDocument() {
     }
 
     if (!shouldParse) {
-        return false;
+        return { success: false, resultStatus: ParsingStatus.CANCELED };
     }
-
 
     const parsedBookString = parsedBookStringArray.join("\n\n");
 
@@ -128,7 +140,7 @@ async function parseDocument() {
 
     enableExportButton();
 
-    return true;
+    return { success: true, resultStatus: ParsingStatus.DONE};
 }
 
 async function navigateToNextChapter() {
@@ -305,26 +317,107 @@ function createParsedBookDownloadFile(bookName, parsedBookString) {
     URL.revokeObjectURL(url);
 }
 
+function setParsingStatus(status) {
+    currentParsingStatus = status;
+
+    if (status === ParsingStatus.PARSING) {
+        enableCancelParseButton();
+    } else {
+        disableCancelParseButton();
+    }
+
+    if (status === ParsingStatus.CANCELING) {
+        disableStartParseButton();
+        console.log("%c Canceling Parse...", "color: red;");
+    } else {
+        enableStartParseButton();
+    }
+
+    updateParsingStatusText();
+}
+
+function updateParsingStatusText() {
+    const parseStatusSpan = document.createElement("span");
+    parseStatusSpan.innerText = currentParsingStatus;
+
+    switch(currentParsingStatus) {
+        case ParsingStatus.READY:
+            parseStatusSpan.style.color = "rgb(18, 187, 82)";
+        break;
+        case ParsingStatus.DONE:
+            parseStatusSpan.style.color = "rgb(51, 207, 111)";
+        break;
+        case ParsingStatus.PARSING:
+            parseStatusSpan.style.color = "rgb(132, 41, 172)";
+        break;
+        case ParsingStatus.CANCELING:
+            parseStatusSpan.style.color = "rgb(145, 47, 52)";
+        break;
+        case ParsingStatus.CANCELED:
+            parseStatusSpan.style.color = "rgb(142, 2, 19)";
+        break;
+        case ParsingStatus.ERROR:
+            parseStatusSpan.style.color = "rgb(211, 34, 34)";
+        break;
+    }
+
+    parsingStatusText.textContent = "Parsing Status: ";
+    parsingStatusText.appendChild(parseStatusSpan);
+}
+
 async function startParsing() {
+    if (shouldParse === true) { // Already Parsing
+        return;
+    }
+
+    // Clear all the values, because we're starting a new parse
+    resetValues();
+
     shouldParse = true;
 
-    let result = false;
+    let result;
     try {
-        result = await parseDocument(); // Start parsing the entire book from the point the user is on
+        setParsingStatus(ParsingStatus.PARSING);
+        result = await parseBook(); // Start parsing the entire book from the point the user is on
     } catch (err) {
         console.warn("Something went wrong! Error: " + err.message);
         console.warn(err.stack);
+
+        setParsingStatus(ParsingStatus.ERROR);
     }
 
-    if (result) {
+    if (result.success === true) {
+        setParsingStatus(ParsingStatus.DONE);
+        shouldParse = false;
+
         console.log("%c Successfully parsed entire book!", "color: green;");
     } else {
-        console.log("%c Parsing failed!", "color: red;");
+        setParsingStatus(result.resultStatus);
+
+        console.log("%c Parsing canceled/failed!", "color: red;");
     }
 }
 
-function stopCurrentParse() {
+function cancelCurrentParse() {
+    if (shouldParse === false) { // Isn't active
+        return;
+    }
+
     shouldParse = false;
+
+    setParsingStatus(ParsingStatus.CANCELING);
+}
+
+function resetValues() {
+    bookInformation.name = null;
+    bookInformation.parsedContent = null;
+
+    shouldParse = false;
+    chaptersParsedAmount = 0;
+
+    disableExportButton();
+
+    currentParsingStatus = ParsingStatus.READY;
 }
 
 function enableExportButton() {
@@ -333,6 +426,22 @@ function enableExportButton() {
 
 function disableExportButton() {
     exportButton.disabled = true;
+}
+
+function enableStartParseButton() {
+    startParseButton.disabled = false;
+}
+
+function disableStartParseButton() {
+    startParseButton.disabled = true;
+}
+
+function enableCancelParseButton() {
+    cancelParseButton.disabled = false;
+}
+
+function disableCancelParseButton() {
+    cancelParseButton.disabled = true;
 }
 
 browser.action.onClicked.addListener((tab) => {
@@ -344,21 +453,11 @@ browser.action.onClicked.addListener((tab) => {
   }
 });
 
-// Working Time: 7.5 hours
+// Working Time: 9.5 hours
 
 // TODO:
-// 1. Find out why the chapters aren't being counted as expected, resulting in duplicated parses of the same chapter/text  ❗
-// I think it was just the speed being to fast. That does mean that the parser doesn't recover itself when a page doesn't get flipped like expected, yes, but when parsing a bit
-// slower (1000ms) it works consitently, so that doesn't necesarilly have to be a problem.
-
-// 2. Make the export button actually export the parsed text to a file. 👍
-
-// 3. Make the export button grayed out when still parsing. 👍
-
-// 4. Maybe add an option for the user to adjust the delay themselves within the UI to compensate for better/worse internet connections (which may affect the page reading logic)
+// 1. Maybe add an option for the user to adjust the delay themselves within the UI to compensate for better/worse internet connections (which may affect the page reading logic)
 
 // Stuff I learned:
 
-// 1. How the + opperand can be very deceiving when used in console.log and other addition opperations.
-
-// 2. How to make a downloadable file with the use of a blob and an URL
+// 1. ...

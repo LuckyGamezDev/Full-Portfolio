@@ -31,7 +31,7 @@
             height: 100%;
         }
 
-        #header {
+        .header {
             display: block;
             place-items: center;
             place-content: center;
@@ -70,6 +70,11 @@
             margin: 8px;
 
             border: 2px, solid, rgb(164, 122, 129);
+
+            transition: all 0.3s cubic-bezier(0.25, 0.45, 0.45, 0.95);
+        }
+        button:active {
+            transform: scale(0.95);
         }
 
         #start-parse-button {
@@ -79,7 +84,7 @@
             width: 250px;
             height: 60px;
 
-            margin-top: 100px;
+            margin-top: 30px;
 
             border-radius: 6px;
 
@@ -145,8 +150,7 @@
             width: 200px;
             height: 50px;
 
-            margin-top: auto;
-            margin-bottom: 15px;
+            margin-bottom: 30px;
         }
         #export-button:hover {
             color: rgb(230, 112, 230);
@@ -160,7 +164,6 @@
         }
         #export-button:disabled {
             color: rgb(143, 83, 143);
-            color: rgb(66, 133, 91);
             background-color: rgba(66, 52, 66, 0.593);
             border-color: rgb(82, 71, 73);
             cursor: not-allowed;
@@ -180,14 +183,96 @@
             font-size: 14px;
             font-weight: bolder;
         }
+
+        .settings-menu-button {
+            margin: 0px;
+            margin-top: auto;
+
+            background-color: rgb(77, 58, 87);
+            color: #544cc5;
+
+            height: 80px;
+
+            border: 3px, solid, rgb(63, 45, 73);
+        }
+        
+        .settings-menu-button:hover {
+            color: #6259dc;
+            background-color: rgb(103, 75, 118);
+            border-color: rgb(73, 51, 85);
+        }
+        .settings-menu-button:active {
+            color: #544cc5;
+            background-color: rgb(130, 43, 173);
+            border-color: rgb(83, 30, 112);
+        }
+        .settings-menu-button:disabled {
+            color: #3b358f;
+            background-color: rgb(60, 43, 69);
+            border-color: rgb(32, 21, 39);
+            cursor: not-allowed;
+        }
+
+        #popup-container-settings {
+            display: flex;
+
+            width: 100%;
+            height: 100%;
+
+            background-color: rgb(100, 88, 104);
+
+            flex-direction: column;
+        }
+
+        #settings-container {
+            display: flex;
+
+            width: 100%;
+            height: 100%;
+
+            flex-direction: column;
+
+            justify-content: center;
+            align-items: center;
+        }
+
+        .input-setting-container {
+            margin: 0px;
+
+            margin-top: 5px;
+            margin-bottom: 5px;
+
+            justify-content: center;
+            align-items: center;
+        }
+
+        .settings-input {
+            background-color: rgb(134, 77, 132);
+            color: #685eeb;
+
+            width: 100px;
+            height: 15px;
+
+            border: 3px, solid, rgb(65, 41, 68);
+        }
+
+        .settings-input-label {
+            color: rgb(35, 19, 27);
+            font-family: matcha-boom;
+
+            margin-left: 0px;
+        }
+
     </style>
 
+    <script src="main.js"></script>
     <script src="parser.js"></script>
+    <script src="parserSettings.js"></script>
 
     <body>
         <div id="popup-container">
 
-            <div id="header">
+            <div class="header">
                 <h1>E-BOOK PARSER</h1>
             </div>
 
@@ -200,6 +285,29 @@
                 <button id="stop-parse-button">Stop Parse</button>
                 <button id="export-button">Export Parsed Book</button>
             </div>
+
+            <button class="settings-menu-button" id="open-settings-menu-button">Open Settings</button>
+        </div>
+
+        <div id="popup-container-settings">
+
+            <div class="header">
+                <h1>E-BOOK PARSER</h1>
+            </div>
+
+            <div id="settings-container">
+                <div class="input-setting-container">
+                    <label class="settings-input-label" for="page-flip-delay-duration">Page Flip Delay</label>
+                    <input class="settings-input" type="number" id="page-flip-delay-duration">
+                </div>
+
+                <div class="input-setting-container">
+                    <label class="settings-input-label" for="chapter-load-delay-duration">Chapter Load Delay</label>
+                    <input class="settings-input" type="number" id="chapter-load-delay-duration">
+                </div>
+            </div>
+
+            <button class="settings-menu-button" id="settings-back-button">Back</button>
         </div>
     </body>
 </html>

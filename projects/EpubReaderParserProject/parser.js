@@ -1,24 +1,9 @@
-let parsingStatusText;
-
-let startParseButton;
-let cancelParseButton;
-let exportButton;
-
 let bookInformation = {
     name: null,
     parsedContent: null
 };
 
-const exportButtonId = "#export-button";
-const startParseButtonId = "#start-parse-button";
-const cancelParseButtonId = "#stop-parse-button";
-const parsingStatusTextId = "#parsing-status-text";
-
 const chapterNavigationParser = new DOMParser();
-
-// Both should be settable by the user in the UI
-const pageNavigationSpeed = 1000; // Amount of time the program takes between clicking the next page button again (to avoid being pressed too quickly, not registering on the site)
-const pageNewChapterLoadDelayMargin = 400; // Amount of time the program waits for the newly navigated chatper's text to load in (so that it read the correct content)
 
 let chaptersParsedAmount = 0;
 
@@ -37,24 +22,12 @@ let currentParsingStatus;
 
 let shouldParse = false;
 
-document.addEventListener('DOMContentLoaded', async () => {
-    parsingStatusText = document.querySelector(parsingStatusTextId);
+const allParserElementsReady = new Promise(resolve => {
+    document.addEventListener('DOMContentLoaded', () => {
+        setParsingStatus(ParsingStatus.READY);
 
-    startParseButton = document.querySelector(startParseButtonId);
-    exportButton = document.querySelector(exportButtonId);
-    cancelParseButton = document.querySelector(cancelParseButtonId);
-
-    startParseButton.addEventListener("click", startParsing);
-    cancelParseButton.addEventListener("click", cancelCurrentParse);
-
-    exportButton.addEventListener("click", () => {
-        if (bookInformation.name && bookInformation.parsedContent) {
-            createParsedBookDownloadFile(bookInformation.name, bookInformation.parsedContent);    
-        }
+        resolve();
     });
-
-    setParsingStatus(ParsingStatus.READY);
-    disableExportButton();
 });
 
 async function parseBook() {
@@ -79,13 +52,16 @@ async function parseBook() {
         }
 
         const parsedDocument = parser.parseFromString(iframeInnerHTML, "text/html"); // Parse it into a DOM
-        const paragraphElementsParent = parsedDocument.querySelector(".booksection"); // Get the specific booksection class to access the text
+        const parsedDocumentBody = parsedDocument.body;
+
+        // Get the specific div to access the text (may differ per book, meaning some might not have a div)
+        const paragraphElementsParent = parsedDocumentBody.querySelector("div") ?? parsedDocumentBody;
 
         let paragraphBodyText = "";
         for (const child of paragraphElementsParent.children) {
             const textContent = child.textContent ?? child.innerHTML;
 
-            let isHeader = child.className.includes("chapter") || child.className.includes("part");
+            let isHeader = /^H[1-6]$/.test(child.nodeName);
 
             if (isHeader) { // Possibly add logic later that organizes the text nicely
                 parsedBookStringArray.push(`# ${textContent}`); // Add the chapter heading to the array
@@ -96,10 +72,7 @@ async function parseBook() {
 
         chaptersParsedAmount++;
 
-        const chapterTextElement = 
-            paragraphElementsParent.querySelector('[class^="chapter"]') ??
-            paragraphElementsParent.querySelector('[class^="part"]');
-
+        const chapterTextElement = paragraphElementsParent.querySelector(":is(h1, h2, h3, h4, h5, h6)");
 
         if (chapterTextElement !== null) {
             console.log("%c Parsed chapter '" + chapterTextElement.textContent + "' " + "Counted parsed chapters: " + chaptersParsedAmount, "color: pink;");
@@ -123,7 +96,7 @@ async function parseBook() {
             break;
         }
 
-        await new Promise(resolve => setTimeout(resolve, pageNewChapterLoadDelayMargin)); // Wait for the new chapter's contents to load
+        await new Promise(resolve => setTimeout(resolve, currentNewChapterLoadDelay)); // Wait for the new chapter's contents to load
     }
 
     if (!shouldParse) {
@@ -166,7 +139,7 @@ async function navigateToNextChapter() {
         
         const [tab] = await chrome.tabs.query({ active: true, currentWindow: true});
 
-        await new Promise(resolve => setTimeout(resolve, pageNavigationSpeed)); // Wait x amount of seconds
+        await new Promise(resolve => setTimeout(resolve, currentPageNavigationSpeed)); // Wait x amount of seconds
 
         // Inject a function into the current tab to get the page title
         const result = await chrome.scripting.executeScript({
@@ -301,22 +274,6 @@ async function getBookTitleName() {
     return result[0].result.success ? result[0].result.titleName : null;
 }
 
-function createParsedBookDownloadFile(bookName, parsedBookString) {
-    const fileBlob = new Blob([parsedBookString], { 
-        type: "text/markdown;charset=utf-8"
-    });
-
-    const url = URL.createObjectURL(fileBlob);
-
-    const downloadLink = document.createElement("a");
-    downloadLink.href = url;
-    downloadLink.download = `${bookName}.md`;
-
-    downloadLink.click(); // Redirect the user to the download link
-
-    URL.revokeObjectURL(url);
-}
-
 function setParsingStatus(status) {
     currentParsingStatus = status;
 
@@ -419,45 +376,3 @@ function resetValues() {
 
     currentParsingStatus = ParsingStatus.READY;
 }
-
-function enableExportButton() {
-    exportButton.disabled = false;
-}
-
-function disableExportButton() {
-    exportButton.disabled = true;
-}
-
-function enableStartParseButton() {
-    startParseButton.disabled = false;
-}
-
-function disableStartParseButton() {
-    startParseButton.disabled = true;
-}
-
-function enableCancelParseButton() {
-    cancelParseButton.disabled = false;
-}
-
-function disableCancelParseButton() {
-    cancelParseButton.disabled = true;
-}
-
-browser.action.onClicked.addListener((tab) => {
-  // If the tab URL is not set, it is a restricted page.
-  if (tab.url.startsWith("https://nubereader-epub.odilotk.es/")) {
-    startParseButton.disabled = false; // Enable the button to be clickable
-  } else { // If it is not the correct URL, disable the parse button
-        startParseButton.disabled = true;
-  }
-});
-
-// Working Time: 9.5 hours
-
-// TODO:
-// 1. Maybe add an option for the user to adjust the delay themselves within the UI to compensate for better/worse internet connections (which may affect the page reading logic)
-
-// Stuff I learned:
-
-// 1. ...

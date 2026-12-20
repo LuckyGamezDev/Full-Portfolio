@@ -61,14 +61,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 function createParsedBookDownloadFile(bookName, parsedBookString) {
     const fileBlob = new Blob([parsedBookString], { 
-        type: "text/markdown;charset=utf-8"
+        type: currentExportAsMarkdownFileCheckboxValue ? "text/markdown;charset=utf-8" : "text/plain;charset=utf-8"
     });
 
     const url = URL.createObjectURL(fileBlob);
 
     const downloadLink = document.createElement("a");
     downloadLink.href = url;
-    downloadLink.download = `${bookName}.md`;
+    downloadLink.download = `${bookName}.${currentExportAsMarkdownFileCheckboxValue ? "md" : "txt"}`;
 
     downloadLink.click(); // Redirect the user to the download link
 
@@ -112,15 +112,19 @@ function disableCancelParseButton() {
 }
 
 function saveValues() {
-    localStorage.setItem(setPageNavigationSpeedLocalStorageId, currentPageNavigationSpeed);
+    localStorage.setItem(setNewPageNavigationSpeedLocalStorageId, currentPageNavigationSpeed);
     localStorage.setItem(setNewChapterLoadSpeedLocalStorageId, currentNewChapterLoadDelay);
+    localStorage.setItem(setNewExportAsMarkdownFileCheckboxId, JSON.stringify(currentExportAsMarkdownFileCheckboxValue)); // Stringify the value so that you can retrieve the bool
+
+    console.log("Saved this as the bool value: " + (JSON.stringify(currentExportAsMarkdownFileCheckboxValue)));
 
     console.log("Saved Values");
 }
 
 function loadValues() {
-    currentPageNavigationSpeed = localStorage.getItem(setPageNavigationSpeedLocalStorageId);   
+    currentPageNavigationSpeed = localStorage.getItem(setNewPageNavigationSpeedLocalStorageId);   
     currentNewChapterLoadDelay = localStorage.getItem(setNewChapterLoadSpeedLocalStorageId);   
+    currentExportAsMarkdownFileCheckboxValue = JSON.parse(localStorage.getItem(setNewExportAsMarkdownFileCheckboxId)); // Parse the value to a bool   
 
     if (!currentPageNavigationSpeed) {
         currentPageNavigationSpeed = defaultPageNavigationSpeed;
@@ -130,35 +134,32 @@ function loadValues() {
         currentNewChapterLoadDelay = defaultNewChapterLoadDelay;
     }
 
+    if (currentExportAsMarkdownFileCheckboxValue === null) {
+        currentExportAsMarkdownFileCheckboxValue = defaultExportAsMarkdownCheckboxValue;
+    }
+
     // Set the values of the input fields so that the inputs actually display the correct value
     settingsMenuPageFlipDelayDurationInput.value = currentPageNavigationSpeed
     settingsMenuChapterLoadDelayDurationInput.value = currentNewChapterLoadDelay;
+    markdownExportToggle.checked = currentExportAsMarkdownFileCheckboxValue;
 
     console.log("Loaded Values");
 }
 
-// Working Time: 12 hours
+// Working Time: 13,5 hours
 
 // TODO:
-// 1. Maybe add an option for the user to adjust the delay themselves within the UI to compensate for better/worse internet connections (which may affect the page reading logic) 👍
-
-// 2. Add a button click animation 👍
-
-// 3. Test the program on a few other books to see if compatibilty is sufficient ⌛ 
+// 1. Test the program on a few other books to see if compatibilty is sufficient 👍 
 // // Comment: Have tested 1 book, made some small changes to the code so that it's more targeted toward all books instead of just the one I've
 // been testing all this time, and now that one also fully works
 
-// 4. Let the user have the option to export the book in different file formats (.txt and .md, maybe .pdf)
+// 2. Let the user have the option to export the book in different file formats (.txt and .md, maybe .pdf)
+// Comment: I've decided it's not really logical to remove the markdown 'styling', because the only thing that's being styled are the headers, and those are marked with a 
+// '#' symbol, which I'm keeping in the .txt format since you wouldn't be able to distinguish chapters without it. That means I'll just make the option to export as .txt/.md
+// without changing the actual file contents, just a different file extension 👍
 
-// 5. Add a webstorage so that the set settings values get saved 👍
-
-// 6. Test which speeds are still acceptable for parsing the book (so that the min value isn't too low, meaning it would be incosistent garunteed)
+// 3. Test which speeds are still acceptable for parsing the book (so that the min value isn't too low, meaning it would be incosistent garunteed)
 
 // Stuff I learned:
 
-// 1. That there's actually a built-in way to check if the inputted number is valid or not with the checkValidity() function, as well as natively being able to warn a user
-// if their input is invalid with the reportValidity() function.
-
-// 2. A more in-depth understanding of how Promises work, especially with the resolve you're able to call (as well as other functions)
-
-// 3. What the best way is to go about elements not being initialized in other scripts when trying to access them at start from an other script
+//

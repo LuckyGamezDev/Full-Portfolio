@@ -4,12 +4,16 @@ const settingsMenuPageFlipDelayDurationInputId = "#page-flip-delay-duration";
 let settingsMenuChapterLoadDelayDurationInput;
 const settingsMenuChapterLoadDelayDurationInputId = "#chapter-load-delay-duration";
 
+let markdownExportToggle;
+const markdownExportToggleId = "#md-export-toggle";
+
 let backButton;
 const backButtonId = "#settings-back-button";
 
 // Settings Values
 const defaultPageNavigationSpeed = 1000; // Amount of time the program takes between clicking the next page button again (to avoid being pressed too quickly, not registering on the site)
 const defaultNewChapterLoadDelay = 400; // Amount of time the program waits for the newly navigated chatper's text to load in (so that it read the correct content)
+const defaultExportAsMarkdownCheckboxValue = true; // The default value for the export file type, which is .md by default
 
 // Needs further testing to see consitency with different speeds
 const maxPageNavigationSpeed = 4000;
@@ -18,17 +22,24 @@ const minPageNavigationSpeed = 1000;
 const maxNewChapterLoadDelay = 6000
 const minNewChapterLoadDelay = 400
 
-const setPageNavigationSpeedLocalStorageId = "pageNavigationSpeed";
+const setNewPageNavigationSpeedLocalStorageId = "pageNavigationSpeed";
 let currentPageNavigationSpeed = defaultPageNavigationSpeed;
 
 const setNewChapterLoadSpeedLocalStorageId = "loadChapterSpeed";
 let currentNewChapterLoadDelay = defaultNewChapterLoadDelay;
+
+const setNewExportAsMarkdownFileCheckboxId = "exportAsMarkdown";
+let currentExportAsMarkdownFileCheckboxValue = defaultExportAsMarkdownCheckboxValue;
 
 const allSettingsElementsReady = new Promise(resolve => {
     document.addEventListener("DOMContentLoaded", () => {
         settingsMenuPageFlipDelayDurationInput = document.querySelector(settingsMenuPageFlipDelayDurationInputId);
 
         settingsMenuChapterLoadDelayDurationInput = document.querySelector(settingsMenuChapterLoadDelayDurationInputId);
+
+        markdownExportToggle = document.querySelector(markdownExportToggleId);
+
+        markdownExportToggle.addEventListener("change", onExportAsMarkdownCheckboxValueChanged);
 
         settingsMenuPageFlipDelayDurationInput.addEventListener("input", onPageFlipDurationChanged);
         settingsMenuPageFlipDelayDurationInput.value = defaultPageNavigationSpeed;
@@ -41,6 +52,8 @@ const allSettingsElementsReady = new Promise(resolve => {
 
         settingsMenuChapterLoadDelayDurationInput.max = maxNewChapterLoadDelay;
         settingsMenuChapterLoadDelayDurationInput.min = minNewChapterLoadDelay;
+
+        markdownExportToggle.checked = defaultExportAsMarkdownCheckboxValue;
 
         backButton = document.querySelector(backButtonId);
         backButton.addEventListener("click", closeSettingsMenu);
@@ -97,5 +110,22 @@ function onChapterLoadDurationChanged() {
         }
 
         console.warn("The user inputted an invalid number!");
+    }
+}
+
+function onExportAsMarkdownCheckboxValueChanged() {
+    const asMarkdown = markdownExportToggle.checked;
+
+    if (currentExportAsMarkdownFileCheckboxValue !== asMarkdown) {
+        currentExportAsMarkdownFileCheckboxValue = asMarkdown;
+
+        saveValues();
+    } else {
+        console.error("Somehow the markdown export checkbox value wasn't synced properly. Fixing it now!");
+
+        currentExportAsMarkdownFileCheckboxValue = asMarkdown;
+        markdownExportToggle.checked = asMarkdown; // Also change the actual visual value so that it syncs properly
+
+        saveValues(); // Save to resync everything
     }
 }

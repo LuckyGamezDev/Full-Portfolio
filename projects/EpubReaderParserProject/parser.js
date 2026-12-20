@@ -7,6 +7,8 @@ const chapterNavigationParser = new DOMParser();
 
 let chaptersParsedAmount = 0;
 
+const commonParagraphTextSize = 16;
+
 const noChapterSpacerString = "\n---------\n";
 
 const ParsingStatus = {
@@ -37,10 +39,12 @@ async function parseBook() {
 
     let parsedBookStringArray = [];
     let parsedChapterParagraphText = "";
+    let foundHeader = false;
 
     while (shouldParse) {
         parsedChapterParagraphText = "";
-        
+        foundHeader = false;
+
         // Start parsing the (next/new) chapter
         const iframeInnerHTML = await getChapterText(); // Get the text of the current chapter we're on
         
@@ -61,18 +65,57 @@ async function parseBook() {
         for (const child of paragraphElementsParent.children) {
             const textContent = child.textContent ?? child.innerHTML;
 
-            let isHeader = /^H[1-6]$/.test(child.nodeName);
+            if (!foundHeader) {
+                let isHeader = /^H[1-6]$/.test(child.nodeName);
 
-            if (isHeader) { // Possibly add logic later that organizes the text nicely
-                parsedBookStringArray.push(`# ${textContent}`); // Add the chapter heading to the array
-            } else {
-                paragraphBodyText += textContent + "\n";
+                if (!isHeader) {
+                    isHeader = parseFloat(child.style.fontSize) > commonParagraphTextSize;
+
+                    if (isHeader) {
+                        console.log("Detected header with the help of font size!");
+                    
+                        foundHeader = true;
+
+                        parsedBookStringArray.push(`# ${textContent}`); // Add the chapter heading to the array
+                    } else {
+                        paragraphBodyText += textContent + "\n";
+                    }
+                }
             }
         }
 
         chaptersParsedAmount++;
 
-        const chapterTextElement = paragraphElementsParent.querySelector(":is(h1, h2, h3, h4, h5, h6)");
+        let chapterTextElement = paragraphElementsParent.querySelector(":is(h1, h2, h3, h4, h5, h6)");
+
+        if (chapterTextElement === null) {
+            console.log("%c Didn't find any header elements, trying by font size...", "color:gray;");
+
+            const elements = [...paragraphElementsParent.querySelectorAll("*")];
+
+            const matchingElements = elements.filter(element => {
+                const fontSize = parseFloat(element.style.fontSize);
+
+                return fontSize > commonParagraphTextSize;
+            });
+
+            if (matchingElements.length === 1) { // We don't know what all these could be, so we won't try to guess which one is the header (if any)
+                chapterTextElement = matchingElements[0];
+
+                console.log("%c Found a singular element that has a greater font size, meaning it's almost certainly the header! Applying header to this text", "color:green;");
+
+            } else {
+                chapterTextElement = null;
+
+                console.log("%c There were more than/less than one element found with a greater font size than the default paragraph size, meaning the search failed!", "color:orange;");
+
+                if (matchingElements.length > 1) {
+                    console.log("greater");
+                } else {
+                    console.log("smaller");
+                }
+            }
+        }
 
         if (chapterTextElement !== null) {
             console.log("%c Parsed chapter '" + chapterTextElement.textContent + "' " + "Counted parsed chapters: " + chaptersParsedAmount, "color: pink;");

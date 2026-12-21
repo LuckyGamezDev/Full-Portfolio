@@ -77,12 +77,14 @@ async function parseBook() {
                         foundHeader = true;
 
                         parsedBookStringArray.push(`# ${textContent}`); // Add the chapter heading to the array
-                    } else {
+                    } else { // If it's still not a header, add it as normal text
                         paragraphBodyText += textContent + "\n";
                     }
                 }
+            } else { // Already found the header, so don't bother doing checks
+                paragraphBodyText += textContent + "\n";
             }
-        }
+        }  
 
         chaptersParsedAmount++;
 
@@ -142,19 +144,21 @@ async function parseBook() {
         await new Promise(resolve => setTimeout(resolve, currentNewChapterLoadDelay)); // Wait for the new chapter's contents to load
     }
 
+    const parsedBookString = parsedBookStringArray.join("\n\n");
+
     if (!shouldParse) {
+        // Still add the parsed content to the bookInformation property so that the user can still access it eventhough it was canceled/failed
+        bookInformation.name = bookName;
+        bookInformation.parsedContent = parsedBookString;
+
         return { success: false, resultStatus: ParsingStatus.CANCELED };
     }
-
-    const parsedBookString = parsedBookStringArray.join("\n\n");
 
     console.log("%c Chapter parsed in total: " + chaptersParsedAmount, "color: green;");
     console.log("Parsed entire book from start point to end: " + parsedBookString);
 
     bookInformation.name = bookName;
     bookInformation.parsedContent = parsedBookString;
-
-    enableExportButton();
 
     return { success: true, resultStatus: ParsingStatus.DONE};
 }
@@ -390,11 +394,16 @@ async function startParsing() {
         setParsingStatus(ParsingStatus.DONE);
         shouldParse = false;
 
+        enableExportButton(); // Enable the export button so that the user can export the parsings
+
         console.log("%c Successfully parsed entire book!", "color: green;");
     } else {
         setParsingStatus(result.resultStatus);
 
+        enableExportButton(); // Enable the button anyway so that the user can download whatever HAS been succesfully parsed
+
         console.log("%c Parsing canceled/failed!", "color: red;");
+        console.log("Managed to parse: \n" + bookInformation.parsedContent);
     }
 }
 

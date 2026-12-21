@@ -7,6 +7,12 @@ const settingsMenuChapterLoadDelayDurationInputId = "#chapter-load-delay-duratio
 let markdownExportToggle;
 const markdownExportToggleId = "#md-export-toggle";
 
+let openStartupMenuButton;
+const openStartupMenuButtonId = "#open-startup-message-button";
+
+let resetToDefaultsButton;
+const resetToDefaultsButtonId = "#reset-settings-to-default";
+
 let backButton;
 const backButtonId = "#settings-back-button";
 
@@ -38,6 +44,14 @@ const allSettingsElementsReady = new Promise(resolve => {
         settingsMenuChapterLoadDelayDurationInput = document.querySelector(settingsMenuChapterLoadDelayDurationInputId);
 
         markdownExportToggle = document.querySelector(markdownExportToggleId);
+
+        openStartupMenuButton = document.querySelector(openStartupMenuButtonId);
+
+        resetToDefaultsButton = document.querySelector(resetToDefaultsButtonId);
+
+        resetToDefaultsButton.addEventListener("click", resetSettingsValuesToDefaults)
+
+        openStartupMenuButton.addEventListener("click", showStartupView);
 
         markdownExportToggle.addEventListener("change", onExportAsMarkdownCheckboxValueChanged);
 

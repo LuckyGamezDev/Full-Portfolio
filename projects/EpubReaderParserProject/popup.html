@@ -29,6 +29,92 @@
 
             width: 100%;
             height: 100%;
+
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        #startup-message-container {
+            display: none;
+
+            padding: 15px;
+            padding-top: 5px;
+            padding-bottom: 5px;
+
+            background-color: darkcyan;
+
+            position: fixed;
+
+            box-sizing: border-box;
+            overflow-wrap: break-word;
+            white-space: normal;
+
+            flex-direction: column;
+
+            border: 5px, solid, rgb(0, 76, 76);
+
+            width: 100%;
+            height: 100%;
+
+            font-size: 13px;            
+            font-weight: bold;
+            font-family: cursive;
+            color: rgb(35, 37, 43);
+
+            overflow-y: auto;
+
+            /* Firefox */
+            scrollbar-width: thin;
+            scrollbar-color: #2864a0 #12485f;
+        }
+
+        .important {
+            font-style: italic;
+            font-weight: bold;
+            font-size: 14px;
+
+            color: rgb(13, 0, 98);
+        }
+        
+        .important-1 {
+            font-style: italic;
+            font-weight: bold;
+
+            color: rgb(6, 0, 45);
+        }
+        
+        #startup-message-container a {
+            color: rgb(10, 212, 10);
+        }
+        
+        #close-startup {
+            justify-self: center;
+            align-self: center;
+
+            font-size: 16px;
+            font-weight: bolder;
+
+            margin-bottom: 0px;
+
+            padding: 7px;
+            padding-left: 20px;
+            padding-right: 20px;
+
+            color: #4bb8d9;
+            background-color: #267b9d;
+
+            border: 3px, solid, rgb(27, 61, 121);
+            border-radius: 6px;
+        }
+        #close-startup:hover{
+            background-color: #008bbe;
+            color: #9cdffa;
+            border-color: rgb(22, 75, 121);
+        }
+        #close-startup:active{
+            background-color: #00bbff;
+            color: #b1e7fd;
+            border-color: rgb(26, 89, 144);
         }
 
         .header {
@@ -219,6 +305,9 @@
             width: 100%;
             height: 100%;
 
+            max-width: 100%;
+            max-height: 100%;
+
             background-color: rgb(100, 88, 104);
 
             flex-direction: column;
@@ -234,6 +323,23 @@
 
             justify-content: center;
             align-items: center;
+
+            position: relative;
+        }
+
+        #reset-settings-to-default {
+            position: absolute;
+
+            top: 1px;
+            right: 5px;
+
+            padding: 4px;
+
+            font-size: smaller;
+            font-weight: bold;
+
+            width: 75px;
+            height: 30px;
         }
 
         .input-setting-container {
@@ -263,6 +369,25 @@
             margin-left: 0px;
         }
 
+        #open-startup-message-button {
+            width: 45px;
+            height: 45px;
+
+            max-width: 45px;
+            max-height: 45px;
+
+            margin-top: 20px;
+            padding: 0px;
+        }
+
+        #open-startup-message-button-icon {
+            width: 100%;
+            height: 100%;
+
+            max-width: 100%;
+            max-height: 100%;
+        }
+
     </style>
 
     <script src="main.js"></script>
@@ -270,8 +395,37 @@
     <script src="parserSettings.js"></script>
 
     <body>
-        <div id="popup-container">
+        <div id="startup-message-container">
+            <h1>Quick Tutorial</h1>
 
+            <p>
+                1. To start parsing your selected book, open the epub reader environment where you normally read the book digitally. <br><br>
+                2. Navigate to the beginning of the first chapter of the book (or wherever you want to start the parsing from). <br><br>
+                3. Click the "parse" button to start parsing the book and wait until complete. Keep an eye on the parsing status at the top under the extension's titlename
+                to make sure no errors occur/have occured. If an error does occur, you can right click the background within the popup and click "inspect" to view the logs. <br><br>
+                4. Export the result with the third "export" button to get your file, either in .md or .txt format (settable in the settings menu).
+            </p>
+
+            <h1>Tip</h1>
+
+            <p>
+                To make sure this parse and all future parses have the <span class="important">correct integrity</span>, I recommend you parse your first book 
+                <span class="important">twice</span> with this extension.
+                The first parse with the <span class="important-1">default page flip delay and chapter load delay values</span> (settable in the settings menu), and the second parse with 
+                <span class="important-1">slower speeds, like 3000 for the "page flip delay" and 1000 for the "chapter load delay"</span>. When both parses are complete, you can use a text comparer 
+                like <a class="external-link" href="https://text-compare.com/">text compare</a> to check if both are <span style="color: greenyellow; font-style: italic;">100%</span> the same. 
+                If they are the same, you can safely proceed with the default parsing speeds for all future books. If not the same, it is best to either do all 
+                future parses with slower values (like the ones you used for the second parse).
+            </p>
+
+            <button id="close-startup">
+                That's all!
+            </button>
+            <br>
+        </div>
+
+        <div id="popup-container">
+            
             <div class="header">
                 <h1>E-BOOK PARSER</h1>
             </div>
@@ -297,6 +451,10 @@
 
             <div id="settings-container">
                 <div class="input-setting-container">
+                    <button class="settings-input" id="reset-settings-to-default">Reset Values</button>
+                </div>
+
+                <div class="input-setting-container">
                     <label class="settings-input-label" for="page-flip-delay-duration">Page Flip Delay</label>
                     <input class="settings-input" type="number" id="page-flip-delay-duration">
                 </div>
@@ -309,6 +467,10 @@
                 <div class="input-setting-container">
                     <label class="settings-input-label" for="md-export-toggle">Export as markdown</label>
                     <input class="settings-input" type="checkbox" id="md-export-toggle">
+                </div>
+                
+                <div class="input-setting-container">
+                    <button class="settings-input" id="open-startup-message-button"><img id="open-startup-message-button-icon" src="images/icons/startup_message_icon.png"></button>
                 </div>
             </div>
 

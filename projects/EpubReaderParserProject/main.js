@@ -1,6 +1,11 @@
 let popupContainer;
 let settingsMenuPopupContainer;
 
+let startupView;
+let closeStartupViewButton;
+
+let externalLinkElements;
+
 let parsingStatusText;
 
 let startParseButton;
@@ -9,9 +14,17 @@ let exportButton;
 
 let openSettingsButton;
 
+let hasShownStartupMessage = false;
+
 const popupContainerId = "#popup-container";
 const settingsMenuPopupContainerId = "#popup-container-settings";
 
+const startupViewId = "#startup-message-container";
+const closeStartupViewButtonId = "#close-startup";
+
+const externalLinkElementsClassName = ".external-link";
+
+const setHasShownStartupMessageId = "hasShownStartup";
 const exportButtonId = "#export-button";
 const startParseButtonId = "#start-parse-button";
 const cancelParseButtonId = "#stop-parse-button";
@@ -37,17 +50,50 @@ document.addEventListener('DOMContentLoaded', async () => {
     exportButton = document.querySelector(exportButtonId);
     cancelParseButton = document.querySelector(cancelParseButtonId);
 
+    startupView = document.querySelector(startupViewId);
+    closeStartupViewButton = document.querySelector(closeStartupViewButtonId);
+
     startParseButton.addEventListener("click", startParsing);
     cancelParseButton.addEventListener("click", cancelCurrentParse);
+
+    externalLinkElements = document.querySelectorAll(externalLinkElementsClassName);
+
+    for (let link of externalLinkElements) {
+        link.addEventListener("click", (event) => {
+            event.preventDefault(); // Stop the regular event from firing
+
+            chrome.tabs.create({
+                url: event.currentTarget.href
+            });
+        });
+    }
 
     exportButton.addEventListener("click", () => {
         if (bookInformation.name && bookInformation.parsedContent) {
             createParsedBookDownloadFile(bookInformation.name, bookInformation.parsedContent);    
+        } else { // If it somehow wasn't disabled eventhough the bookinformation doesn't exist, disable it.
+            disableExportButton();
         }
     });
 
     openSettingsButton = document.querySelector(openSettingsButtonId);
     openSettingsButton.addEventListener("click", openSettingsMenu);
+
+    closeStartupViewButton.addEventListener("click", () => {
+        hideStartupView();
+
+        hasShownStartupMessage = true;
+        saveValues();
+    });
+
+    // See if this is the first time the user is using the extension
+    hasShownStartupMessage = JSON.parse(localStorage.getItem(setHasShownStartupMessageId));
+
+    if (!hasShownStartupMessage || hasShownStartupMessage === false) { // Show the startup
+        showStartupView();
+    } else {
+        hideStartupView();
+    }
 
     // Wait for all the elements to be loaded
     await allParserElementsReady;
@@ -87,6 +133,17 @@ function closeSettingsMenu() {
     console.log("closed settings menu");
 }
 
+function showStartupView() {
+    startupView.style.display = "flex";
+    popupContainer.style.display = "none";
+    settingsMenuPopupContainer.style.display = "none";
+}
+
+function hideStartupView() {
+    startupView.style.display = "none";
+    popupContainer.style.display = "flex";
+}
+
 function enableExportButton() {
     exportButton.disabled = false;
 }
@@ -112,11 +169,10 @@ function disableCancelParseButton() {
 }
 
 function saveValues() {
-    localStorage.setItem(setNewPageNavigationSpeedLocalStorageId, currentPageNavigationSpeed);
+    localStorage.setItem(setNewPageNavigationSpeedLocalStorageId, JSON.stringify(currentPageNavigationSpeed));
     localStorage.setItem(setNewChapterLoadSpeedLocalStorageId, currentNewChapterLoadDelay);
     localStorage.setItem(setNewExportAsMarkdownFileCheckboxId, JSON.stringify(currentExportAsMarkdownFileCheckboxValue)); // Stringify the value so that you can retrieve the bool
-
-    console.log("Saved this as the bool value: " + (JSON.stringify(currentExportAsMarkdownFileCheckboxValue)));
+    localStorage.setItem(setHasShownStartupMessageId, JSON.stringify(hasShownStartupMessage));
 
     console.log("Saved Values");
 }
@@ -146,20 +202,35 @@ function loadValues() {
     console.log("Loaded Values");
 }
 
-// Working Time: 13,5 hours
+function resetSettingsValuesToDefaults() {
+    localStorage.removeItem(setNewPageNavigationSpeedLocalStorageId);
+    localStorage.removeItem(setNewChapterLoadSpeedLocalStorageId);
+    localStorage.removeItem(setNewExportAsMarkdownFileCheckboxId);
+
+    loadValues(); // Load the values to update the elements accordingly
+    saveValues(); // Save them so that they actually get remembered
+}
+
+// Working Time: 15 hours
 
 // TODO:
-// 1. Test the program on a few other books to see if compatibilty is sufficient 👍 
-// // Comment: Have tested 1 book, made some small changes to the code so that it's more targeted toward all books instead of just the one I've
-// been testing all this time, and now that one also fully works
+// 1. Test which speeds are still acceptable for parsing the book (so that the min value isn't too low, meaning it would be incosistent garunteed) 👍
 
-// 2. Let the user have the option to export the book in different file formats (.txt and .md, maybe .pdf)
-// Comment: I've decided it's not really logical to remove the markdown 'styling', because the only thing that's being styled are the headers, and those are marked with a 
-// '#' symbol, which I'm keeping in the .txt format since you wouldn't be able to distinguish chapters without it. That means I'll just make the option to export as .txt/.md
-// without changing the actual file contents, just a different file extension 👍
+// 2. Add a first time screen that shows up and explains how the program works for new users 👍
 
-// 3. Test which speeds are still acceptable for parsing the book (so that the min value isn't too low, meaning it would be incosistent garunteed)
+// 3. Add an icon for the extension 👍
+
+// 4. Add a button so that the user can re-open the beginner guide screen in the settings 👍
+
+// 5. Add a button that allows the user to rest all the settings to their default values 👍
 
 // Stuff I learned:
+    
+// 1. That you can't just use a <a> element in a popup extension and let the browser open the window when clicking it. Instead, you need to use the crome.scripting for this as well.
 
-//
+// 2. That the position: fixed is used to overlap all elements instead of just keeping all the elements under it. It is useful for popups/overlay messages
+
+// 3. What flex-shrink is; it is a property that defines wheter it is okay for a flexbox parent to shrink an item so that it fits within the flexbox's space.
+// If set to 0, it won't shrink the element and thus the element will be as large as expected, which obviously may cause overflow if you don't allow scrolling. 
+
+// 4. That you can style the scrollbar in CSS

@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+
+<html>
+    <head>
+        <Title>Books Parser</Title>
+    </head>
+
+    <style>
+        @font-face {
+            font-family: matcha-boom;
+            src: url(fonts/Matcha\ Boom.otf);
+        }
+
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 0;
+
+            width: 400px;
+            height: 500px;
+        }
+
+        #popup-container {
+            background-color: rgb(55, 117, 101);
+
+            display: flex;
+
+            flex-direction: column;
+
+            width: 100%;
+            height: 100%;
+
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        #startup-message-container {
+            display: none;
+
+            padding: 15px;
+            padding-top: 5px;
+            padding-bottom: 5px;
+
+            background-color: darkcyan;
+
+            position: fixed;
+
+            box-sizing: border-box;
+            overflow-wrap: break-word;
+            white-space: normal;
+
+            flex-direction: column;
+
+            border: 5px, solid, rgb(0, 76, 76);
+
+            width: 100%;
+            height: 100%;
+
+            font-size: 13px;            
+            font-weight: bold;
+            font-family: cursive;
+            color: rgb(35, 37, 43);
+
+            overflow-y: auto;
+
+            /* Firefox */
+            scrollbar-width: thin;
+            scrollbar-color: #2864a0 #12485f;
+        }
+
+        .important {
+            font-style: italic;
+            font-weight: bold;
+            font-size: 14px;
+
+            color: rgb(13, 0, 98);
+        }
+        
+        .important-1 {
+            font-style: italic;
+            font-weight: bold;
+
+            color: rgb(6, 0, 45);
+        }
+        
+        #startup-message-container a {
+            color: rgb(10, 212, 10);
+        }
+        
+        #close-startup {
+            justify-self: center;
+            align-self: center;
+
+            font-size: 16px;
+            font-weight: bolder;
+
+            margin-bottom: 0px;
+
+            padding: 7px;
+            padding-left: 20px;
+            padding-right: 20px;
+
+            color: #4bb8d9;
+            background-color: #267b9d;
+
+            border: 3px, solid, rgb(27, 61, 121);
+            border-radius: 6px;
+        }
+        #close-startup:hover{
+            background-color: #008bbe;
+            color: #9cdffa;
+            border-color: rgb(22, 75, 121);
+        }
+        #close-startup:active{
+            background-color: #00bbff;
+            color: #b1e7fd;
+            border-color: rgb(26, 89, 144);
+        }
+
+        .header {
+            display: block;
+            place-items: center;
+            place-content: center;
+
+            font-family: matcha-boom;
+            font-size: 14px;
+            letter-spacing: 6px;
+            font-weight: bold;
+
+            color: rgb(140, 102, 176);
+            background-color: rgb(40, 91, 117);
+
+            padding: 3px;
+            border: 1px, dotted, rgb(33, 24, 122);
+            
+            -webkit-text-stroke: 7px #5c326d;
+            paint-order: stroke fill;
+        }
+
+        #parsing-buttons {
+            display: flex;
+
+            width: 100%;
+            height: 100%;
+
+            /* Centers in the height */
+            justify-content: center;  
+
+            /* Centers in the width */
+            align-items: center;
+
+            flex-direction: column;
+        }
+
+        button {
+            margin: 8px;
+
+            border: 2px, solid, rgb(164, 122, 129);
+
+            transition: all 0.3s cubic-bezier(0.25, 0.45, 0.45, 0.95);
+        }
+        button:active {
+            transform: scale(0.95);
+        }
+
+        #start-parse-button {
+            color: rgb(158, 48, 236);
+            background-color: rgb(90, 13, 145);
+
+            width: 250px;
+            height: 60px;
+
+            margin-top: 30px;
+
+            border-radius: 6px;
+
+            border: 3px, solid, rgb(62, 10, 99);
+
+        }
+        #start-parse-button:hover {
+            color: rgb(167, 126, 196);
+            background-color: rgb(127, 51, 181);
+            border-color: rgb(95, 37, 136);
+        }
+        #start-parse-button:active {
+            color: rgb(140, 2, 238);
+            background-color: rgb(139, 56, 199);
+            border-color: rgb(90, 8, 149);
+        }
+        #start-parse-button:disabled {
+            color: rgb(84, 53, 106);
+            background-color: rgb(71, 16, 110);
+            border-color: rgb(47, 24, 64);
+
+            cursor: not-allowed;
+        }
+
+        #stop-parse-button {
+            color: rgb(231, 54, 89);
+            background-color: rgb(138, 29, 47);
+
+            width: 230px;
+            height: 55px;
+
+            border-radius: 6px;
+
+            border: 3px, solid, rgb(69, 18, 29);
+        }
+        #stop-parse-button:hover {
+            color: rgb(209, 86, 110);
+            background-color: rgb(168, 38, 60);
+            border-color: rgb(108, 72, 79);
+        }
+        #stop-parse-button:active {
+            color: rgb(235, 31, 72);
+            background-color: rgb(210, 8, 42);
+            border-color: rgb(106, 43, 56);
+        }
+        #stop-parse-button:disabled {
+            color: rgb(121, 28, 47);
+            background-color: rgb(65, 13, 22);
+
+            border-color: rgb(83, 54, 60);
+
+            cursor: not-allowed;
+        }
+
+        #export-button {
+            color: rgb(152, 0, 152);
+            background-color: rgb(188, 132, 142);
+
+            border-radius: 6px;
+
+            border: 3px, solid, rgb(139, 98, 106);
+
+            width: 200px;
+            height: 50px;
+
+            margin-bottom: 30px;
+        }
+        #export-button:hover {
+            color: rgb(230, 112, 230);
+            background-color: rgb(149, 31, 149);
+            border-color: rgb(108, 72, 79);
+        }
+        #export-button:active {
+            color: rgb(149, 48, 149);
+            background-color: rgb(200, 0, 204);
+            border-color: rgb(179, 97, 113);
+        }
+        #export-button:disabled {
+            color: rgb(143, 83, 143);
+            background-color: rgba(66, 52, 66, 0.593);
+            border-color: rgb(82, 71, 73);
+            cursor: not-allowed;
+        }
+
+        #parsing-status {
+            display: block;
+
+            place-content: top;
+            place-items: center;
+        }
+
+        #parsing-status-text {
+            color: #790e52;
+
+            font-family: cursive;
+            font-size: 14px;
+            font-weight: bolder;
+        }
+
+        .settings-menu-button {
+            margin: 0px;
+            margin-top: auto;
+
+            background-color: rgb(77, 58, 87);
+            color: #544cc5;
+
+            height: 80px;
+
+            border: 3px, solid, rgb(63, 45, 73);
+        }
+        
+        .settings-menu-button:hover {
+            color: #6259dc;
+            background-color: rgb(103, 75, 118);
+            border-color: rgb(73, 51, 85);
+        }
+        .settings-menu-button:active {
+            color: #544cc5;
+            background-color: rgb(130, 43, 173);
+            border-color: rgb(83, 30, 112);
+        }
+        .settings-menu-button:disabled {
+            color: #3b358f;
+            background-color: rgb(60, 43, 69);
+            border-color: rgb(32, 21, 39);
+            cursor: not-allowed;
+        }
+
+        #popup-container-settings {
+            display: flex;
+
+            width: 100%;
+            height: 100%;
+
+            max-width: 100%;
+            max-height: 100%;
+
+            background-color: rgb(100, 88, 104);
+
+            flex-direction: column;
+        }
+
+        #settings-container {
+            display: flex;
+
+            width: 100%;
+            height: 100%;
+
+            flex-direction: column;
+
+            justify-content: center;
+            align-items: center;
+
+            position: relative;
+        }
+
+        #reset-settings-to-default {
+            position: absolute;
+
+            top: 1px;
+            right: 5px;
+
+            padding: 4px;
+
+            font-size: smaller;
+            font-weight: bold;
+
+            width: 75px;
+            height: 30px;
+        }
+
+        .input-setting-container {
+            margin: 0px;
+
+            margin-top: 5px;
+            margin-bottom: 5px;
+
+            justify-content: center;
+            align-items: center;
+        }
+
+        .settings-input {
+            background-color: rgb(134, 77, 132);
+            color: #685eeb;
+
+            width: 100px;
+            height: 15px;
+
+            border: 3px, solid, rgb(65, 41, 68);
+        }
+
+        .settings-input-label {
+            color: rgb(35, 19, 27);
+            font-family: matcha-boom;
+
+            margin-left: 0px;
+        }
+
+        #open-startup-message-button {
+            width: 45px;
+            height: 45px;
+
+            max-width: 45px;
+            max-height: 45px;
+
+            margin-top: 20px;
+            padding: 0px;
+        }
+
+        #open-startup-message-button-icon {
+            width: 100%;
+            height: 100%;
+
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+    </style>
+
+    <script src="main.js"></script>
+    <script src="parser.js"></script>
+    <script src="parserSettings.js"></script>
+
+    <body>
+        <div id="startup-message-container">
+            <h1>Quick Tutorial</h1>
+
+            <p>
+                1. To start parsing your selected book, open the epub reader environment where you normally read the book digitally. <br><br>
+                2. Navigate to the beginning of the first chapter of the book (or wherever you want to start the parsing from). <br><br>
+                3. Click the "parse" button to start parsing the book and wait until complete. Keep an eye on the parsing status at the top under the extension's titlename
+                to make sure no errors occur/have occured. If an error does occur, you can right click the background within the popup and click "inspect" to view the logs. <br><br>
+                4. Export the result with the third "export" button to get your file, either in .md or .txt format (settable in the settings menu).
+            </p>
+
+            <h1>Tip</h1>
+
+            <p>
+                To make sure this parse and all future parses have the <span class="important">correct integrity</span>, I recommend you parse your first book 
+                <span class="important">twice</span> with this extension.
+                The first parse with the <span class="important-1">default page flip delay and chapter load delay values</span> (settable in the settings menu), and the second parse with 
+                <span class="important-1">slower speeds, like 3000 for the "page flip delay" and 1000 for the "chapter load delay"</span>. When both parses are complete, you can use a text comparer 
+                like <a class="external-link" href="https://text-compare.com/">text compare</a> to check if both are <span style="color: greenyellow; font-style: italic;">100%</span> the same. 
+                If they are the same, you can safely proceed with the default parsing speeds for all future books. If not the same, it is best to either do all 
+                future parses with slower values (like the ones you used for the second parse).
+            </p>
+
+            <button id="close-startup">
+                That's all!
+            </button>
+            <br>
+        </div>
+
+        <div id="popup-container">
+            
+            <div class="header">
+                <h1>E-BOOK PARSER</h1>
+            </div>
+
+            <div id="parsing-status">
+                <p id="parsing-status-text">Parsing Status: None</p>
+            </div>
+
+            <div id="parsing-buttons">
+                <button id="start-parse-button">Start Parsing Book</button>
+                <button id="stop-parse-button">Stop Parse</button>
+                <button id="export-button">Export Parsed Book</button>
+            </div>
+
+            <button class="settings-menu-button" id="open-settings-menu-button">Open Settings</button>
+        </div>
+
+        <div id="popup-container-settings">
+
+            <div class="header">
+                <h1>E-BOOK PARSER</h1>
+            </div>
+
+            <div id="settings-container">
+                <div class="input-setting-container">
+                    <button class="settings-input" id="reset-settings-to-default">Reset Values</button>
+                </div>
+
+                <div class="input-setting-container">
+                    <label class="settings-input-label" for="page-flip-delay-duration">Page Flip Delay</label>
+                    <input class="settings-input" type="number" id="page-flip-delay-duration">
+                </div>
+
+                <div class="input-setting-container">
+                    <label class="settings-input-label" for="chapter-load-delay-duration">Chapter Load Delay</label>
+                    <input class="settings-input" type="number" id="chapter-load-delay-duration">
+                </div>
+
+                <div class="input-setting-container">
+                    <label class="settings-input-label" for="md-export-toggle">Export as markdown</label>
+                    <input class="settings-input" type="checkbox" id="md-export-toggle">
+                </div>
+                
+                <div class="input-setting-container">
+                    <button class="settings-input" id="open-startup-message-button"><img id="open-startup-message-button-icon" src="images/icons/startup_message_icon.png"></button>
+                </div>
+            </div>
+
+            <button class="settings-menu-button" id="settings-back-button">Back</button>
+        </div>
+    </body>
+</html>

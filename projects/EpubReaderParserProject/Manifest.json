@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Epub Reader Books Parser",
+  "version": "1.0.0",
+  "description": "A simple parser for the dutch epub reader used in sites like 'lezen voor de lijst' that parses all the text of an e-book to get a raw file with all the text that you have access to on your own computer/device.",
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "icons": {
+    "16": "images/icons/extension_icon_16x16.png",
+    "32": "images/icons/extension_icon_32x32.png",
+    "48": "images/icons/extension_icon_48x48.png",
+    "128": "images/icons/extension_icon_128x128.png"
+  },
+  "background": {
+    "service_worker": "parser.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Book Parser"
+  }
+}
